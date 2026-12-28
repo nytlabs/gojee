@@ -554,6 +554,33 @@ func TestAll(t *testing.T) {
 	}
 }
 
+func TestMax(t *testing.T) {
+	tokens, err := Lexer(`$max(.)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tree, err := Parser(tokens)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, test := range []struct {
+		input []interface{}
+		want  interface{}
+	}{
+		{[]interface{}{1, 2}, nil},
+		{[]interface{}{1.5, 2}, nil},
+		{[]interface{}{1.5, nil}, nil},
+		{[]interface{}{}, nil},
+		{[]interface{}{-3.5, -2.0, -4.0}, -2.0},
+	} {
+		got, err := Eval(tree, test.input)
+		if err != nil || got != test.want {
+			t.Errorf("$max(%#v) = %v, %v; want %v, nil", test.input, got, err, test.want)
+		}
+	}
+}
+
 func BenchmarkJSON(b *testing.B) {
 	var umsg BMsg
 	testFile, _ := ioutil.ReadFile("test.json")

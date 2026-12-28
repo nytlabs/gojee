@@ -615,13 +615,17 @@ var unaryFuncs = map[string]func(interface{}) (interface{}, error){
 	},
 	"$max": func(val interface{}) (interface{}, error) {
 		valsArray, ok := val.([]interface{})
-		if !ok {
+		if !ok || len(valsArray) == 0 {
 			return nil, nil
 		}
 
-		max := valsArray[0].(float64)
-		for i := 1; i < len(valsArray); i++ {
-			max = math.Max(max, valsArray[i].(float64))
+		max := math.Inf(-1)
+		for _, v := range valsArray {
+			n, ok := v.(float64)
+			if !ok {
+				return nil, nil
+			}
+			max = math.Max(max, n)
 		}
 		return max, nil
 	},
